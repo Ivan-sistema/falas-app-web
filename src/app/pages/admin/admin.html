@@ -1,0 +1,464 @@
+<div class="admin-page">
+  <header class="admin-header">
+    <a class="wordmark" routerLink="/" aria-label="Falas, página inicial">
+      <img class="brand-logo" src="/brand/falas-logo-purple.png" width="336" height="147" alt="" />
+    </a>
+    <span class="admin-label">
+      {{ auth.admin()?.role === 'admin' ? 'administrador' : 'editor' }}
+    </span>
+    <span class="admin-email">{{ auth.admin()?.email }}</span>
+    <a class="view-site" routerLink="/">← voltar ao site</a>
+    <button class="logout-button" type="button" (click)="logout()">sair</button>
+  </header>
+
+  <main class="admin-main">
+    <section class="welcome">
+      <div>
+        <p class="eyebrow">seu espaço de publicação</p>
+        <h1>Histórias que<br /><span>merecem ser lidas.</span></h1>
+        <p class="welcome-copy">
+          @if (auth.admin()?.role === 'admin') {
+            Gerencie todas as editorias, acompanhe os acessos e cadastre editores.
+          } @else {
+            Publique e organize matérias nas editorias atribuídas ao seu perfil.
+          }
+        </p>
+      </div>
+      <div class="welcome-icon" aria-hidden="true">✳</div>
+    </section>
+
+    <div class="storage-notice">
+      <span aria-hidden="true">ⓘ</span>
+      <p>
+        @if (auth.admin()?.role === 'admin') {
+          Você tem acesso a todas as editorias e aos usuários do portal.
+        } @else {
+          Suas editorias: {{ availableCategories().join(', ') }}. Você não pode acessar conteúdos de
+          outras seções.
+        }
+        As matérias são salvas no PostgreSQL e compartilhadas com os visitantes quando publicadas.
+      </p>
+    </div>
+    @if (store.loadError(); as loadError) {
+      <div class="error-notice" role="alert">{{ loadError }}</div>
+    }
+    @if (saveError()) {
+      <div class="error-notice" role="alert">{{ saveError() }}</div>
+    }
+    @if (auth.admin()?.role === 'admin') {
+      <nav class="admin-menu" aria-label="Menu administrativo">
+        <a href="#admin-stories">Matérias</a>
+        <a href="#story-submissions"
+          >Conte sua história <span>{{ storySubmissions().length }}</span></a
+        >
+        <a href="#sponsorship-inquiries"
+          >Patrocinadores <span>{{ sponsorshipInquiries().length }}</span></a
+        >
+      </nav>
+      @if (analyticsError()) {
+        <div class="error-notice" role="alert">{{ analyticsError() }}</div>
+      }
+      <section class="analytics-panel panel" aria-labelledby="analytics-title">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">visitas sem identificar leitores</p>
+            <h2 id="analytics-title">Analytics do portal</h2>
+          </div>
+        </div>
+        @if (analyticsSummary(); as summary) {
+          <div class="analytics-grid">
+            <div>
+              <strong>{{ summary.totalEvents }}</strong><span>eventos</span>
+            </div>
+            <div>
+              <strong>{{ summary.pageViews }}</strong><span>visitas às páginas</span>
+            </div>
+            <div>
+              <strong>{{ summary.storyViews }}</strong><span>leituras de matérias</span>
+            </div>
+          </div>
+          <h3 class="subheading">Matérias mais acessadas</h3>
+          @if (summary.topStories.length) {
+            <ol class="popular-stories">
+              @for (story of summary.topStories; track story.slug) {
+                <li>
+                  <a [routerLink]="['/noticias', story.slug]">{{ story.headline }}</a><span
+                    >{{ story.views }} leituras</span
+                  >
+                </li>
+              }
+            </ol>
+          } @else {
+            <p class="muted-copy">As leituras aparecerão aqui após a publicação de matérias.</p>
+          }
+        }
+      </section>
+
+      <section class="editor-management panel" aria-labelledby="editors-title">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">acesso por editoria</p>
+            <h2 id="editors-title">Gerenciar editores</h2>
+          </div>
+        </div>
+        @if (editorError()) {
+          <div class="error-notice" role="alert">{{ editorError() }}</div>
+        }
+        @if (editorSuccess()) {
+          <p class="success-notice" role="status">{{ editorSuccess() }}</p>
+        }
+        <form (ngSubmit)="createEditor()">
+          <div class="form-row">
+            <label>
+              E-mail do editor
+              <input
+                name="editorEmail"
+                [(ngModel)]="editorEmail"
+                type="email"
+                required
+                maxlength="254"
+                placeholder="editor@falas.com.br"
+              />
+            </label>
+            <label>
+              Senha inicial
+              <input
+                name="editorPassword"
+                [(ngModel)]="editorPassword"
+                type="password"
+                required
+                minlength="12"
+                maxlength="128"
+                autocomplete="new-password"
+              />
+            </label>
+          </div>
+          <fieldset class="section-picker">
+            <legend>Editorias permitidas (selecione uma ou mais)</legend>
+            <div class="section-options">
+              @for (section of categories; track section) {
+                <label
+                  ><input
+                    type="checkbox"
+                    [checked]="editorSections.includes(section)"
+                    (change)="toggleEditorSection(section, $event)"
+                  />{{ section }}</label
+                >
+              }
+            </div>
+          </fieldset>
+          <button class="primary-button" type="submit">criar editor <span>→</span></button>
+        </form>
+        <ul class="editor-list">
+          @for (editor of editors(); track editor.id) {
+            <li>
+              <strong>{{ editor.email }}</strong>
+              <span
+                >{{ editor.is_active ? 'ativo' : 'suspenso' }} ·
+                {{ editor.sections.join(', ') }}</span
+              >
+              <details class="editor-settings">
+                <summary>Editar permissões</summary>
+                <div class="section-options">
+                  @for (section of categories; track section) {
+                    <label>
+                      <input
+                        type="checkbox"
+                        [checked]="editorSectionsFor(editor).includes(section)"
+                        (change)="toggleAssignedSection(editor, section, $event)"
+                      />
+                      {{ section }}
+                    </label>
+                  }
+                </div>
+                <button
+                  class="text-action"
+                  type="button"
+                  [disabled]="!editorSectionsFor(editor).length"
+                  (click)="saveEditorSections(editor)"
+                >
+                  salvar editorias
+                </button>
+              </details>
+              <button class="text-action" type="button" (click)="toggleEditorActive(editor)">
+                {{ editor.is_active ? 'suspender acesso' : 'reativar acesso' }}
+              </button>
+            </li>
+          } @empty {
+            <li class="muted-copy">Nenhum editor cadastrado.</li>
+          }
+        </ul>
+      </section>
+
+      <section
+        class="inquiry-management panel"
+        id="story-submissions"
+        aria-labelledby="story-submissions-title"
+      >
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">mensagens recebidas</p>
+            <h2 id="story-submissions-title">
+              Conte sua história <span class="count">{{ storySubmissions().length }}</span>
+            </h2>
+          </div>
+        </div>
+        @if (storySubmissions().length) {
+          <div class="inquiry-list">
+            @for (submission of storySubmissions(); track submission.id) {
+              <article class="inquiry-card">
+                <div class="inquiry-heading">
+                  <strong>{{ submission.name }}</strong>
+                  <time>{{ formatReceivedAt(submission.created_at) }}</time>
+                </div>
+                <div class="inquiry-contact">
+                  <a [href]="'mailto:' + submission.email">{{ submission.email }}</a>
+                  @if (submission.whatsapp) {
+                    <span>WhatsApp: {{ submission.whatsapp }}</span>
+                  }
+                </div>
+                <p class="inquiry-description">{{ submission.description }}</p>
+              </article>
+            }
+          </div>
+        } @else {
+          <p class="muted-copy">As histórias enviadas pelo formulário da HOME aparecerão aqui.</p>
+        }
+      </section>
+
+      <section
+        class="inquiry-management panel"
+        id="sponsorship-inquiries"
+        aria-labelledby="sponsorship-inquiries-title"
+      >
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">propostas e parceiros</p>
+            <h2 id="sponsorship-inquiries-title">
+              Seja patrocinador <span class="count">{{ sponsorshipInquiries().length }}</span>
+            </h2>
+          </div>
+        </div>
+        @if (sponsorshipError()) {
+          <div class="error-notice" role="alert">{{ sponsorshipError() }}</div>
+        }
+        @if (sponsorshipInquiries().length) {
+          <div class="inquiry-list">
+            @for (inquiry of sponsorshipInquiries(); track inquiry.id) {
+              <article class="inquiry-card sponsor-inquiry">
+                <div class="inquiry-heading">
+                  <strong>{{ inquiry.company_name || inquiry.contact_name }}</strong>
+                  <time>{{ formatReceivedAt(inquiry.created_at) }}</time>
+                </div>
+                <p class="inquiry-subtitle">
+                  {{ inquiry.person_type === 'company' ? 'Pessoa jurídica' : 'Pessoa física' }}
+                  · {{ inquiry.subject }}
+                </p>
+                <div class="inquiry-contact">
+                  <a [href]="'mailto:' + inquiry.email">{{ inquiry.email }}</a>
+                  <span>WhatsApp: {{ inquiry.whatsapp }}</span>
+                </div>
+                <p class="inquiry-description">{{ inquiry.description }}</p>
+                @if (inquiry.company_description) {
+                  <p class="inquiry-description">
+                    <strong>Sobre a empresa:</strong> {{ inquiry.company_description }}
+                  </p>
+                }
+                @if (inquiry.logo_url) {
+                  <img
+                    class="sponsor-logo-preview"
+                    [src]="inquiry.logo_url"
+                    [alt]="'Foto ou logotipo de ' + (inquiry.company_name || inquiry.contact_name)"
+                  />
+                }
+                <label class="sponsor-toggle">
+                  <input
+                    type="checkbox"
+                    [checked]="inquiry.is_active"
+                    [disabled]="sponsorshipUpdating() === inquiry.id || !inquiry.logo_url"
+                    (change)="setSponsorshipActive(inquiry, $event)"
+                  />
+                  <span>Patrocinador ativo — exibir em Parceiros</span>
+                </label>
+                @if (!inquiry.logo_url) {
+                  <p class="muted-copy">
+                    A solicitação não tem foto ou logotipo e não pode ser ativada.
+                  </p>
+                }
+              </article>
+            }
+          </div>
+        } @else {
+          <p class="muted-copy">
+            As propostas recebidas pela página de patrocinador aparecerão aqui.
+          </p>
+        }
+      </section>
+    }
+
+    <div class="admin-grid" id="admin-stories">
+      <section class="form-panel panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">nova publicação</p>
+            <h2>{{ editingStoryId ? 'Editar matéria' : 'Escreva uma história' }}</h2>
+          </div>
+          <span class="panel-icon" aria-hidden="true">＋</span>
+        </div>
+        <form (ngSubmit)="saveStory()">
+          <label>
+            Título da matéria
+            <input
+              name="headline"
+              [(ngModel)]="headline"
+              required
+              maxlength="100"
+              placeholder="Um título que dá vontade de ler"
+            />
+          </label>
+          <div class="form-row">
+            <label>
+              Editoria
+              <select
+                name="category"
+                [(ngModel)]="category"
+                [disabled]="availableCategories().length < 2"
+              >
+                @for (item of availableCategories(); track item) {
+                  <option [value]="item">{{ item }}</option>
+                }
+              </select>
+            </label>
+            <label>
+              Autoria
+              <input
+                name="author"
+                [(ngModel)]="author"
+                required
+                maxlength="60"
+                placeholder="Nome da pessoa autora"
+              />
+            </label>
+          </div>
+          <label>
+            Resumo
+            <textarea
+              name="summary"
+              [(ngModel)]="summary"
+              required
+              maxlength="320"
+              rows="4"
+              placeholder="Conte em poucas linhas por que essa história importa..."
+            ></textarea>
+          </label>
+          <label>
+            Texto da matéria
+            <textarea
+              name="body"
+              [(ngModel)]="body"
+              required
+              maxlength="20000"
+              rows="8"
+              placeholder="Escreva o conteúdo completo. As quebras de linha serão preservadas."
+            ></textarea>
+          </label>
+          <label>
+            Enviar imagem <span class="optional">(PNG, JPEG ou WebP · até 5 MB)</span>
+            <input
+              name="imageFile"
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              (change)="uploadImage($event)"
+            />
+          </label>
+          @if (imageUploading()) {
+            <p class="muted-copy" aria-live="polite">Enviando imagem…</p>
+          }
+          @if (imageError()) {
+            <div class="error-notice" role="alert">{{ imageError() }}</div>
+          }
+          @if (imagePreview() || imageUrl) {
+            <img
+              class="image-preview"
+              [src]="imagePreview() || imageUrl"
+              [alt]="imageAlt || 'Prévia da imagem da matéria'"
+            />
+          }
+          <label>
+            Texto alternativo da imagem <span class="optional">(acessibilidade)</span>
+            <input
+              name="imageAlt"
+              [(ngModel)]="imageAlt"
+              maxlength="300"
+              placeholder="Descreva a imagem"
+            />
+          </label>
+          <label>
+            URL externa da imagem <span class="optional">(opcional, se não enviar arquivo)</span>
+            <input name="imageUrl" [(ngModel)]="imageUrl" type="text" placeholder="https://..." />
+          </label>
+          <button class="primary-button" type="submit" [disabled]="imageUploading()">
+            {{ editingStoryId ? 'salvar alterações' : 'salvar como rascunho' }} <span>→</span>
+          </button>
+          @if (editingStoryId) {
+            <button class="text-action" type="button" (click)="cancelEdit()">
+              cancelar edição
+            </button>
+          }
+        </form>
+      </section>
+
+      <section class="stories-panel panel">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">conteúdo do portal</p>
+            <h2>
+              Suas matérias <span class="count">{{ store.stories().length }}</span>
+            </h2>
+          </div>
+        </div>
+        <div class="story-list">
+          @if (store.loading()) {
+            <p class="loading-list" aria-live="polite">Carregando matérias...</p>
+          } @else {
+            @for (story of store.stories(); track story.id) {
+              <article class="story-row">
+                <div class="story-mark" aria-hidden="true">{{ story.category.slice(0, 1) }}</div>
+                <div class="story-info">
+                  <div class="story-meta">
+                    <span>{{ story.category }}</span>
+                    <span class="status" [class.status-live]="story.published">
+                      {{ story.published ? 'publicada' : 'rascunho' }}
+                    </span>
+                  </div>
+                  <h3>{{ story.headline }}</h3>
+                  <p>Por {{ story.author }} · {{ story.readingTime }} min de leitura</p>
+                  <div class="story-actions">
+                    <button type="button" class="text-action" (click)="editStory(story)">
+                      editar
+                    </button>
+                    <button type="button" class="text-action" (click)="togglePublished(story)">
+                      {{ story.published ? 'tirar do ar' : 'publicar' }}
+                    </button>
+                    <button
+                      type="button"
+                      class="text-action delete-action"
+                      (click)="removeStory(story)"
+                    >
+                      excluir
+                    </button>
+                  </div>
+                </div>
+              </article>
+            } @empty {
+              <div class="empty-list">
+                <span aria-hidden="true">✳</span>
+                <p>Nenhuma matéria por aqui ainda. Que tal começar uma?</p>
+              </div>
+            }
+          }
+        </div>
+      </section>
+    </div>
+  </main>
+</div>

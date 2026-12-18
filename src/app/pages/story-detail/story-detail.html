@@ -1,0 +1,51 @@
+<main class="article-page">
+  <header class="article-header">
+    <a class="wordmark" routerLink="/" aria-label="Falas, página inicial">
+      <img class="brand-logo" src="/brand/falas-logo-purple.png" width="336" height="147" alt="" />
+    </a>
+    <a class="back-link" routerLink="/">← voltar para o portal</a>
+  </header>
+
+  @if (loading()) {
+    <p class="article-state" aria-live="polite">Carregando matéria…</p>
+  } @else if (errorMessage()) {
+    <section class="article-state" role="alert">
+      <h1>Matéria indisponível</h1>
+      <p>{{ errorMessage() }}</p>
+      <a routerLink="/">Voltar para o início</a>
+    </section>
+  } @else if (story(); as article) {
+    <article class="article">
+      <nav class="breadcrumbs" aria-label="Navegação estrutural">
+        <a routerLink="/">Início</a><span aria-hidden="true">/</span
+        ><span>{{ article.category }}</span>
+      </nav>
+      <header class="article-copy">
+        <p class="category">{{ article.category }}</p>
+        <h1>{{ article.headline }}</h1>
+        <p class="summary">{{ article.summary }}</p>
+        <p class="byline">
+          Por <strong>{{ article.author }}</strong><span>·</span>{{ article.readingTime }} min de
+          leitura
+        </p>
+      </header>
+      @if (article.imageUrl) {
+        <figure class="article-image">
+          <img [src]="article.imageUrl" [alt]="article.imageAlt || article.headline" />
+          @if (article.imageAlt) {
+            <figcaption>{{ article.imageAlt }}</figcaption>
+          }
+        </figure>
+      }
+      <div class="article-body">
+        @for (paragraph of paragraphs(); track $index) {
+          <p>{{ paragraph }}</p>
+        }
+      </div>
+      <footer class="article-footer">
+        <span>Falas · histórias com vida</span>
+        <a routerLink="/noticias">Ler outras matérias →</a>
+      </footer>
+    </article>
+  }
+</main>

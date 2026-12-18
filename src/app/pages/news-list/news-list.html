@@ -1,0 +1,85 @@
+<div class="news-page">
+  <header class="news-header">
+    <a class="wordmark" routerLink="/" aria-label="Falas, página inicial">
+      <img class="brand-logo" src="/brand/falas-logo-purple.png" width="336" height="147" alt="" />
+    </a>
+    <a class="back-link" routerLink="/">← voltar para o portal</a>
+  </header>
+
+  <main class="news-content">
+    <nav class="breadcrumbs" aria-label="Navegação estrutural">
+      <a routerLink="/">Início</a><span aria-hidden="true">/</span>
+      @if (categoryName(); as category) {
+        <span>{{ category }}</span>
+      } @else {
+        <span>Notícias</span>
+      }
+    </nav>
+
+    <section class="news-heading">
+      <p class="eyebrow">{{ categoryName() ?? 'Falas · histórias com vida' }}</p>
+      <h1>{{ categoryName() ? 'histórias de ' + categoryName() : 'todas as notícias' }}</h1>
+      <p>
+        {{
+          categoryName()
+            ? 'Vozes, ideias e histórias que movimentam essa editoria.'
+            : 'Histórias reais, feitas por pessoas e para pessoas.'
+        }}
+      </p>
+    </section>
+
+    <nav class="category-nav" aria-label="Filtrar por editoria">
+      <a routerLink="/noticias" [attr.aria-current]="categoryName() ? null : 'page'">Todas</a>
+      @for (editorial of editorials; track editorial.slug) {
+        <a
+          [routerLink]="['/editorias', editorial.slug]"
+          [attr.aria-current]="categorySlug() === editorial.slug ? 'page' : null"
+          >{{ editorial.name }}</a
+        >
+      }
+    </nav>
+
+    @if (store.loading()) {
+      <p class="list-state" aria-live="polite">Carregando notícias…</p>
+    } @else if (store.loadError()) {
+      <section class="list-state" role="alert">
+        <h2>Não foi possível carregar as notícias.</h2>
+        <p>{{ store.loadError() }}</p>
+        <a routerLink="/">Voltar para o início</a>
+      </section>
+    } @else if (stories().length) {
+      <section class="news-grid" aria-label="Matérias publicadas">
+        @for (story of stories(); track story.id) {
+          <article class="news-card">
+            <a class="news-image" [routerLink]="['/noticias', story.slug]">
+              <img [src]="story.imageUrl" [alt]="story.imageAlt || story.headline" />
+            </a>
+            <div class="news-copy">
+              <p class="story-category">{{ story.category }}</p>
+              <h2>
+                <a [routerLink]="['/noticias', story.slug]">{{ story.headline }}</a>
+              </h2>
+              <p class="summary">{{ story.summary }}</p>
+              <p class="byline">
+                Por {{ story.author }} <span>·</span> {{ story.readingTime }} min de leitura
+              </p>
+            </div>
+          </article>
+        }
+      </section>
+    } @else {
+      <section class="list-state">
+        <h2>Nenhuma matéria publicada por aqui ainda.</h2>
+        <p>Novas histórias estão chegando. Enquanto isso, conheça outras editorias.</p>
+        <a routerLink="/noticias">Ver todas as notícias</a>
+      </section>
+    }
+  </main>
+
+  <footer class="news-footer">
+    <a class="footer-wordmark" routerLink="/" aria-label="Falas, página inicial">
+      <img class="brand-logo" src="/brand/falas-logo-purple.png" width="336" height="147" alt="" />
+    </a>
+    <span>© 2026 Falas. Toda história tem um porquê.</span>
+  </footer>
+</div>

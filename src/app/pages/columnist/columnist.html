@@ -1,0 +1,68 @@
+<div class="columnist-page">
+  <header class="columnist-header">
+    <a class="wordmark" routerLink="/" aria-label="Falas, página inicial">
+      <img class="brand-logo" src="/brand/falas-logo-purple.png" width="336" height="147" alt="" />
+    </a>
+    <a class="back-link" routerLink="/">← voltar para o portal</a>
+  </header>
+
+  <main class="columnist-content">
+    <nav class="breadcrumbs" aria-label="Navegação estrutural">
+      <a routerLink="/">Início</a><span aria-hidden="true">/</span>
+      <span>Colunistas</span><span aria-hidden="true">/</span>
+      <span>{{ columnist()?.name }}</span>
+    </nav>
+
+    @if (columnist(); as profile) {
+      <section class="columnist-hero">
+        <div>
+          <p class="eyebrow">colunista · {{ profile.theme }}</p>
+          <h1>{{ profile.name }}</h1>
+          <p>Matérias assinadas por {{ profile.name }}.</p>
+        </div>
+        <img [src]="profile.imageUrl" [alt]="profile.imageAlt" />
+      </section>
+
+      @if (store.loading()) {
+        <p class="list-state" aria-live="polite">Carregando matérias…</p>
+      } @else if (store.loadError(); as loadError) {
+        <section class="list-state" role="alert">
+          <h2>Não foi possível carregar as matérias.</h2>
+          <p>{{ loadError }}</p>
+          <a routerLink="/">Voltar para o início</a>
+        </section>
+      } @else if (stories().length) {
+        <section class="columnist-stories" aria-label="Matérias do colunista">
+          @for (story of stories(); track story.id) {
+            <article class="columnist-story">
+              <a class="story-image" [routerLink]="['/noticias', story.slug]">
+                <img [src]="story.imageUrl" [alt]="story.imageAlt || story.headline" />
+              </a>
+              <div class="story-copy">
+                <p class="story-category">{{ story.category }}</p>
+                <h2>
+                  <a [routerLink]="['/noticias', story.slug]">{{ story.headline }}</a>
+                </h2>
+                <p class="summary">{{ story.summary }}</p>
+                <p class="byline">{{ story.readingTime }} min de leitura</p>
+              </div>
+            </article>
+          }
+        </section>
+      } @else {
+        <section class="list-state">
+          <h2>Nenhuma matéria publicada por aqui ainda.</h2>
+          <p>Novas histórias deste colunista chegarão em breve.</p>
+          <a routerLink="/noticias">Ver todas as notícias</a>
+        </section>
+      }
+    }
+  </main>
+
+  <footer class="columnist-footer">
+    <a class="footer-wordmark" routerLink="/" aria-label="Falas, página inicial">
+      <img class="brand-logo" src="/brand/falas-logo-purple.png" width="336" height="147" alt="" />
+    </a>
+    <span>© 2026 Falas. Toda história tem um porquê.</span>
+  </footer>
+</div>

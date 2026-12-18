@@ -1,0 +1,367 @@
+<header class="site-header">
+  <a class="wordmark" routerLink="/" aria-label="Falas, página inicial">
+    <img class="brand-logo" src="/brand/falas-logo-purple.png" width="336" height="147" alt="" />
+  </a>
+  <nav class="main-nav" aria-label="Navegação principal">
+    <a routerLink="/editorias/mulheres">mulheres</a>
+    <a routerLink="/editorias/cultura">cultura</a>
+    <a routerLink="/editorias/bem-estar">bem-estar</a>
+    <a routerLink="/editorias/negocios">negócios</a>
+  </nav>
+  <a class="header-cta" href="#contar-historia">conte sua história <span>↗</span></a>
+</header>
+
+<main>
+  <div class="page-shell">
+    <div class="edition-bar">
+      <span class="edition-label">agora</span>
+      <strong>moradores reconstroem a praça do bairro em três meses de mutirão</strong>
+      <span class="edition-note">edição desta sexta · grátis no seu e-mail</span>
+    </div>
+
+    @if (store.loading()) {
+      <section class="empty-lead" aria-live="polite">
+        <p class="eyebrow">Falas · histórias com vida</p>
+        <h1>Carregando histórias...</h1>
+      </section>
+    } @else if (store.loadError(); as loadError) {
+      <section class="empty-lead" role="alert">
+        <p class="eyebrow">Falas · histórias com vida</p>
+        <h1>Não foi possível carregar as histórias.</h1>
+        <p>{{ loadError }}</p>
+      </section>
+    } @else if (featured(); as story) {
+      <section class="lead-story" aria-labelledby="lead-title">
+        <div class="lead-copy">
+          <p class="eyebrow"><span class="spark">✳</span> {{ story.category }}</p>
+          <h1 id="lead-title">{{ story.headline }}</h1>
+          <p class="lead-summary">{{ story.summary }}</p>
+          <p class="byline">
+            <strong>Por {{ story.author }}</strong
+            ><span>·</span><span>fotos: Lucas Prado</span><span>·</span
+            ><span>{{ story.readingTime }} min de leitura</span>
+          </p>
+          <a class="button button-purple" [routerLink]="['/noticias', story.slug]"
+            >ler a matéria <span>→</span></a
+          >
+        </div>
+        <a
+          class="lead-image"
+          [routerLink]="['/noticias', story.slug]"
+          [style.background-image]="'url(' + story.imageUrl + ')'"
+        >
+          <span class="image-shade"></span>
+          <span class="image-caption">
+            <span class="caption-tag">mutirão</span>
+            <span
+              >Moradores de todas as idades na manhã de sábado — e o bairro desde o começo.</span
+            >
+          </span>
+        </a>
+      </section>
+    } @else {
+      <section class="empty-lead">
+        <p class="eyebrow">Falas · histórias com vida</p>
+        <h1>Novas histórias estão chegando.</h1>
+        <p>Enquanto isso, conheça um pouco mais sobre o Falas.</p>
+      </section>
+    }
+
+    <section class="radar" id="radar" aria-labelledby="radar-title">
+      <h2 id="radar-title" class="section-label">também no radar</h2>
+      <div class="radar-grid">
+        @for (story of radar(); track story.id; let i = $index) {
+          <article class="radar-card">
+            <span class="radar-number">0{{ i + 1 }}</span>
+            <div>
+              <p class="eyebrow">{{ story.category }}</p>
+              <h3>
+                <a [routerLink]="['/noticias', story.slug]">{{ story.headline }}</a>
+              </h3>
+              <p class="reading-time">{{ story.readingTime }} min de leitura</p>
+            </div>
+          </article>
+        } @empty {
+          <p class="radar-empty">Mais histórias em breve. Acompanhe por aqui!</p>
+        }
+      </div>
+    </section>
+
+    <section class="manifesto" id="historia">
+      <div class="manifesto-copy">
+        <span class="lime-pill">histórias reais · feitas por pessoas</span>
+        <h2>toda história<br />tem um <em>porquê</em></h2>
+        <p>
+          O Falas é um portal de notícias com vida. Aqui, a gente conta histórias reais, feitas por
+          pessoas e para pessoas.
+        </p>
+        <div class="manifesto-actions">
+          <a class="button button-lime" routerLink="/seja-patrocinador"
+            >seja patrocinador <span>→</span></a
+          >
+          <a class="button button-outline" href="#contar-historia">conte sua história</a>
+        </div>
+      </div>
+      <div
+        class="manifesto-photo"
+        role="img"
+        aria-label="Mulher sorrindo em uma rua colorida"
+      ></div>
+      <div class="story-stamp" aria-hidden="true"><span>história também é poder</span><b>✿</b></div>
+      <p class="manifesto-note">a gente só precisa<br />parar para ouvir.</p>
+    </section>
+  </div>
+
+  <section class="partners" aria-labelledby="partners-title">
+    <div class="partners-inner">
+      <h2 id="partners-title">Parceiros<span>:</span></h2>
+      <div class="partner-logos" aria-label="Marcas parceiras">
+        @for (partner of partners(); track partner.id) {
+          <div class="partner-logo">
+            <img [src]="partner.logo_url" [alt]="'Logotipo de ' + partner.name" />
+          </div>
+        } @empty {
+          @if (partnerError()) {
+            <p class="partners-empty">{{ partnerError() }}</p>
+          } @else {
+            <p class="partners-empty">Sua marca pode fazer parte dessa rede.</p>
+          }
+          <a class="partners-cta" routerLink="/seja-patrocinador"
+            >seja um parceiro <span>→</span></a
+          >
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="editorials" id="editorias" aria-labelledby="editorials-title">
+    <div class="extended-shell">
+      <p class="eyebrow">o que te interessa?</p>
+      <h2 id="editorials-title">navegue pelas<br />nossas editorias</h2>
+      <div class="editorial-grid">
+        @for (editorial of editorials; track editorial.name) {
+          <a
+            class="editorial-card"
+            [routerLink]="['/editorias', editorial.slug]"
+            [style.--editorial-color]="editorial.color"
+          >
+            <span>{{ editorial.name }}</span>
+            <img [src]="editorial.imageUrl" [alt]="editorial.imageAlt" />
+            <span class="editorial-arrow" aria-hidden="true">→</span>
+          </a>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="spotlight" id="destaques" aria-labelledby="spotlight-title">
+    <div class="extended-shell">
+      <div class="spotlight-heading">
+        <div>
+          <p class="eyebrow">em destaque</p>
+          <h2 id="spotlight-title">histórias que<br />falam agora</h2>
+        </div>
+        <a class="more-stories" routerLink="/noticias">
+          ver mais notícias <span aria-hidden="true">↗</span>
+        </a>
+      </div>
+
+      <div class="spotlight-grid">
+        @if (spotlightLead(); as story) {
+          <article class="spotlight-feature">
+            <img [src]="story.imageUrl" [alt]="'Foto da matéria: ' + story.headline" />
+            <div class="spotlight-shade"></div>
+            <div class="spotlight-feature-copy">
+              <span class="story-category">{{ story.category }}</span>
+              <h3>
+                <a [routerLink]="['/noticias', story.slug]">{{ story.headline }}</a>
+              </h3>
+              <p>Por {{ story.author }} · {{ story.readingTime }} min de leitura</p>
+            </div>
+          </article>
+        }
+
+        <div class="spotlight-side">
+          @for (story of spotlightSide(); track story.id) {
+            <article class="spotlight-card">
+              <img [src]="story.imageUrl" [alt]="'Foto da matéria: ' + story.headline" />
+              <div>
+                <p class="eyebrow">{{ story.category }}</p>
+                <h3>
+                  <a [routerLink]="['/noticias', story.slug]">{{ story.headline }}</a>
+                </h3>
+                <p class="card-byline">Por {{ story.author }} · {{ story.readingTime }} min</p>
+              </div>
+            </article>
+          }
+        </div>
+
+        @for (story of spotlightBottom(); track story.id) {
+          <article
+            class="spotlight-card spotlight-bottom-card"
+            [class.spotlight-bottom-card--two]="spotlightBottom().length === 2"
+          >
+            <img [src]="story.imageUrl" [alt]="'Foto da matéria: ' + story.headline" />
+            <div>
+              <p class="eyebrow">{{ story.category }}</p>
+              <h3>
+                <a [routerLink]="['/noticias', story.slug]">{{ story.headline }}</a>
+              </h3>
+              <p class="card-byline">Por {{ story.author }} · {{ story.readingTime }} min</p>
+            </div>
+          </article>
+        }
+
+        @if (!spotlightLead()) {
+          <p class="spotlight-empty">Ainda não há matérias publicadas nesta editoria.</p>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="columnists" aria-labelledby="columnists-title">
+    <div class="columnists-inner">
+      <div class="columnists-banner">
+        <div class="columnists-title">
+          <p>colunistas</p>
+          <h2 id="columnists-title">outras<br />falas</h2>
+        </div>
+        <div class="columnist-list">
+          @for (columnist of columnists; track columnist.name) {
+            <a class="columnist" [routerLink]="['/colunistas', columnist.slug]">
+              <span>{{ columnist.theme }}</span>
+              <img [src]="columnist.imageUrl" [alt]="columnist.imageAlt" />
+              <h3>{{ columnist.name }}</h3>
+            </a>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="values" aria-label="O que move o Falas">
+    <div class="values-grid">
+      <article class="value-card value-manifesto">
+        <span class="value-symbol" aria-hidden="true">◖</span>
+        <h2>
+          Notícia não é só fato. É gente. É o porquê por trás de cada escolha, cada luta e cada
+          conquista.
+        </h2>
+      </article>
+      <article class="value-card value-voices">
+        <span class="value-icon" aria-hidden="true">♩</span>
+        <h3>vozes reais</h3>
+        <p>Quem vive, conta. Damos espaço para quem raramente é ouvido.</p>
+      </article>
+      <article class="value-card value-affection">
+        <span class="value-icon" aria-hidden="true">♡</span>
+        <h3>com afeto</h3>
+        <p>Jornalismo com escuta, cuidado e respeito por cada história.</p>
+      </article>
+      <article class="value-card value-everyone">
+        <span class="value-icon" aria-hidden="true">♧</span>
+        <h3>para todo mundo</h3>
+        <p>Feito por pessoas e para pessoas. Simples assim.</p>
+      </article>
+      <article class="value-card value-mark" aria-label="Falas">
+        <img
+          class="brand-logo brand-logo--value"
+          src="/brand/falas-logo-lime-large.png"
+          width="510"
+          height="223"
+          alt=""
+        />
+      </article>
+    </div>
+  </section>
+
+  <section class="story-invite" id="contar-historia" aria-labelledby="story-invite-title">
+    <div class="story-invite-inner">
+      <div class="story-invite-copy">
+        <p class="eyebrow">a gente quer ouvir você</p>
+        <h2 id="story-invite-title">sua história<br />também merece<br /><em>ser contada</em></h2>
+        <p>
+          Conhece alguém com uma história que precisa ser ouvida? Conte para a gente. Nossa equipe
+          vai ler sua sugestão e entrar em contato.
+        </p>
+      </div>
+      <form class="story-form" (ngSubmit)="sendStory()">
+        <label class="visually-hidden" for="story-name">Seu nome</label>
+        <input
+          id="story-name"
+          name="storyName"
+          [(ngModel)]="storyName"
+          required
+          maxlength="80"
+          placeholder="seu nome"
+        />
+        <label class="visually-hidden" for="story-email">Seu e-mail</label>
+        <input
+          id="story-email"
+          name="storyEmail"
+          [(ngModel)]="storyEmail"
+          type="email"
+          required
+          maxlength="120"
+          placeholder="seu e-mail"
+        />
+        <label class="visually-hidden" for="story-whatsapp">Seu WhatsApp (opcional)</label>
+        <input
+          id="story-whatsapp"
+          name="storyWhatsapp"
+          [(ngModel)]="storyWhatsapp"
+          type="tel"
+          maxlength="30"
+          placeholder="seu WhatsApp (opcional)"
+        />
+        <label class="visually-hidden" for="story-idea">Conte pra gente</label>
+        <textarea
+          id="story-idea"
+          name="storyIdea"
+          [(ngModel)]="storyIdea"
+          required
+          minlength="10"
+          maxlength="5000"
+          rows="4"
+          placeholder="conte sua história ou indique alguém que merece ser ouvido"
+        ></textarea>
+        <label class="story-consent">
+          <input name="storyConsent" type="checkbox" [(ngModel)]="storyConsent" required />
+          <span>Concordo que o Falas use meus dados para responder esta mensagem.</span>
+        </label>
+        @if (storyError()) {
+          <p class="form-feedback error" role="alert">{{ storyError() }}</p>
+        }
+        @if (storySubmitted()) {
+          <p class="form-feedback success" role="status">Obrigado! Recebemos sua história.</p>
+        }
+        <button class="story-submit" type="submit" [disabled]="storySubmitting()">
+          {{ storySubmitting() ? 'enviando...' : 'enviar' }} <span aria-hidden="true">→</span>
+        </button>
+        <p class="form-note">Seus dados serão usados somente para responder sua mensagem.</p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-main">
+    <a class="footer-wordmark" routerLink="/" aria-label="Falas, página inicial">
+      <img
+        class="brand-logo brand-logo--large"
+        src="/brand/falas-logo-lime-large.png"
+        width="510"
+        height="223"
+        alt=""
+      />
+    </a>
+    <div class="footer-flower" aria-hidden="true"><span></span><i></i></div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 Falas. Toda história tem um porquê.</span>
+    <nav aria-label="Links do rodapé">
+      <a href="mailto:oi@falas.com.br">contato</a>
+      <a routerLink="/admin">área editorial</a>
+    </nav>
+  </div>
+</footer>

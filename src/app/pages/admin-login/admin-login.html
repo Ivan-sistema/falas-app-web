@@ -1,0 +1,48 @@
+<main class="login-page">
+  <a class="wordmark" routerLink="/" aria-label="Voltar para o Falas">
+    <img class="brand-logo" src="/brand/falas-logo-purple.png" width="336" height="147" alt="" />
+  </a>
+  <section class="login-card" aria-labelledby="login-title">
+    <p class="eyebrow">acesso restrito</p>
+    <h1 id="login-title">Boas-vindas<br /><span>de volta.</span></h1>
+    <p class="login-copy">Entre para cuidar das histórias do Falas.</p>
+
+    @if (errorMessage) {
+      <p class="login-error" role="alert">{{ errorMessage }}</p>
+    }
+
+    <form (ngSubmit)="submit()">
+      <label for="admin-email">E-mail</label>
+      <input
+        id="admin-email"
+        name="email"
+        [(ngModel)]="email"
+        type="email"
+        autocomplete="username"
+        required
+        maxlength="254"
+        placeholder="voce@exemplo.com"
+      />
+
+      <label for="admin-password">Senha</label>
+      <input
+        id="admin-password"
+        name="password"
+        [(ngModel)]="password"
+        type="password"
+        autocomplete="current-password"
+        required
+        maxlength="128"
+        placeholder="Sua senha"
+      />
+
+      <button class="login-button" type="submit" [disabled]="submitting">
+        {{ submitting ? 'entrando...' : 'entrar no painel' }}
+        @if (!submitting) {
+          <span aria-hidden="true">→</span>
+        }
+      </button>
+    </form>
+    <a class="back-link" routerLink="/">← voltar para o site</a>
+  </section>
+</main>

@@ -1,0 +1,146 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: var(--paper);
+}
+
+.not-found-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  padding: 0 max(6.5vw, calc((100vw - 1120px) / 2));
+}
+
+.not-found-header {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+
+.not-found-content {
+  flex: 1;
+  width: min(720px, 100%);
+  margin: 0 auto;
+  padding: 60px 0 82px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: var(--magenta);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+}
+
+.error-code {
+  color: var(--lime);
+  font:
+    800 clamp(110px, 25vw, 220px)/0.82 'Manrope',
+    sans-serif;
+  letter-spacing: -0.09em;
+  text-shadow: 7px 7px 0 var(--purple);
+}
+
+.not-found-content h1 {
+  margin: 26px 0 12px;
+  color: var(--purple);
+  font:
+    800 clamp(36px, 6vw, 60px)/1.02 'Manrope',
+    sans-serif;
+  letter-spacing: -2.6px;
+}
+
+.not-found-content > p:not(.eyebrow) {
+  max-width: 520px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.not-found-actions {
+  margin-top: 26px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+
+.primary-action,
+.secondary-action {
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.primary-action {
+  min-height: 46px;
+  padding: 0 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--purple);
+}
+
+.primary-action:hover {
+  background: var(--purple-dark);
+}
+
+.secondary-action {
+  color: var(--purple);
+}
+
+.secondary-action:hover {
+  color: var(--magenta);
+}
+
+.not-found-footer {
+  min-height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.not-found-footer a {
+  color: var(--purple);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+@media (max-width: 560px) {
+  .not-found-page {
+    padding-right: 22px;
+    padding-left: 22px;
+  }
+
+  .not-found-content {
+    padding: 45px 0 55px;
+  }
+
+  .not-found-content h1 {
+    letter-spacing: -1.5px;
+  }
+
+  .not-found-content > p:not(.eyebrow) {
+    font-size: 14px;
+  }
+
+  .not-found-footer {
+    align-items: flex-start;
+    flex-direction: column;
+    justify-content: center;
+    padding: 16px 0;
+  }
+}

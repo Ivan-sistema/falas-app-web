@@ -1,0 +1,285 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  background: var(--paper);
+}
+
+.columnist-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.columnist-header,
+.columnist-content,
+.columnist-footer {
+  width: min(1120px, calc(100% - 48px));
+  margin: 0 auto;
+}
+
+.columnist-header {
+  min-height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+
+.back-link,
+.breadcrumbs a {
+  color: var(--purple);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.columnist-content {
+  flex: 1;
+  padding: 28px 0 76px;
+}
+
+.breadcrumbs {
+  margin-bottom: 34px;
+  display: flex;
+  gap: 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.columnist-hero {
+  min-height: 230px;
+  margin-bottom: 36px;
+  padding: 32px 42px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  border-radius: 22px;
+  color: #fff;
+  background: linear-gradient(110deg, #ff956c, #ff7e50);
+}
+
+.columnist-hero .eyebrow {
+  margin-bottom: 14px;
+  color: #51209f;
+}
+
+.columnist-hero h1 {
+  margin: 0;
+  font: 800 clamp(38px, 6vw, 64px)/1 'Manrope', sans-serif;
+  letter-spacing: -2.5px;
+}
+
+.columnist-hero > div > p:last-child {
+  margin: 15px 0 0;
+  font-size: 15px;
+}
+
+.columnist-hero img {
+  width: 156px;
+  height: 156px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.columnist-stories {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 24px;
+}
+
+.columnist-story {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #fff;
+}
+
+.story-image {
+  height: 220px;
+  display: block;
+  overflow: hidden;
+  background: #e9e3ed;
+}
+
+.story-image img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  transition: transform 220ms ease;
+}
+
+.columnist-story:hover .story-image img {
+  transform: scale(1.035);
+}
+
+.story-copy {
+  flex: 1;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.story-category {
+  margin: 0 0 10px;
+  color: var(--magenta);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+}
+
+.story-copy h2 {
+  margin: 0;
+  font: 800 20px/1.2 'Manrope', sans-serif;
+  letter-spacing: -0.5px;
+}
+
+.summary {
+  margin: 12px 0;
+  color: #605871;
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.byline {
+  margin: auto 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.story-copy h2 a {
+  color: var(--ink);
+}
+
+.story-copy h2 a:hover {
+  color: var(--purple);
+}
+
+.list-state {
+  padding: 65px 20px;
+  border-radius: 18px;
+  color: var(--muted);
+  background: #f3f0f7;
+  text-align: center;
+}
+
+.list-state h2 {
+  margin: 0 0 8px;
+  color: var(--ink);
+  font: 800 24px 'Manrope', sans-serif;
+}
+
+.list-state p {
+  margin: 0 0 16px;
+}
+
+.list-state a {
+  color: var(--purple);
+  font-weight: 700;
+}
+
+.columnist-footer {
+  min-height: 94px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11px;
+}
+
+@media (max-width: 700px) {
+  .columnist-header,
+  .columnist-content,
+  .columnist-footer {
+    width: calc(100% - 36px);
+  }
+
+  .columnist-hero {
+    min-height: 190px;
+    padding: 24px;
+  }
+
+  .columnist-hero img {
+    width: 100px;
+    height: 100px;
+  }
+
+  .columnist-stories {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .story-image {
+    height: 160px;
+  }
+
+  .story-copy {
+    padding: 15px;
+  }
+
+  .story-copy h2 {
+    font-size: 16px;
+  }
+}
+
+@media (max-width: 480px) {
+  .columnist-header {
+    min-height: 64px;
+  }
+
+  .back-link {
+    font-size: 11px;
+  }
+
+  .columnist-content {
+    padding: 22px 0 48px;
+  }
+
+  .breadcrumbs {
+    margin-bottom: 25px;
+  }
+
+  .columnist-hero {
+    min-height: 0;
+    margin-bottom: 26px;
+    padding: 22px;
+    gap: 15px;
+  }
+
+  .columnist-hero h1 {
+    font-size: 34px;
+    letter-spacing: -1.5px;
+  }
+
+  .columnist-hero img {
+    width: 76px;
+    height: 76px;
+  }
+
+  .columnist-hero > div > p:last-child {
+    font-size: 12px;
+  }
+
+  .columnist-stories {
+    grid-template-columns: 1fr;
+  }
+
+  .story-image {
+    height: 200px;
+  }
+
+  .columnist-footer {
+    align-items: flex-start;
+    flex-direction: column;
+    justify-content: center;
+    padding: 18px 0;
+  }
+}
